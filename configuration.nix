@@ -142,7 +142,6 @@
       platforms = ["x86_64-linux"];
     };
   };
-
 in {
   imports = [
     ./hardware-configuration.nix
@@ -171,7 +170,7 @@ in {
   # Lab VM bridges: trust them so libvirt-NATed traffic forwards out.
   # Without this, the NixOS firewall's FORWARD chain drops TCP from these
   # bridges (libvirt's own ACCEPT rules live in a separate hook).
-  networking.firewall.trustedInterfaces = [ "virbr-kadm" "virbr-kthw" ];
+  networking.firewall.trustedInterfaces = ["virbr-kadm" "virbr-kthw"];
   networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
   networking.networkmanager.dns = "systemd-resolved";
   networking.networkmanager.plugins = with pkgs; [
@@ -239,7 +238,7 @@ in {
     wireplumber.extraConfig."51-disable-hdmi-audio" = {
       "monitor.alsa.rules" = [
         {
-          matches = [ { "device.name" = "alsa_card.pci-0000_c6_00.1"; } ];
+          matches = [{"device.name" = "alsa_card.pci-0000_c6_00.1";}];
           actions.update-props."device.disabled" = true;
         }
       ];
@@ -259,7 +258,10 @@ in {
   # (and are readable by the gtk portal -> Chromium/Vivaldi dark native menus).
   programs.dconf.enable = true;
 
-  hardware.graphics.enable = true;
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true; # 32-bit Vulkan/GL for Proton's 32-bit side (Battle.net)
+  };
 
   # Enable WiFi support
   hardware.wirelessRegulatoryDatabase = true;
@@ -275,7 +277,7 @@ in {
   # iGPU it enumerated as DP-3; over the AG02 OCuLink dock it is DP-1 on the
   # dGPU. Only the dGPU exposes a DP-1, so this target is unambiguous.
   hardware.firmware = [
-    (pkgs.runCommand "mkg-edid-vrrfix" { } ''
+    (pkgs.runCommand "mkg-edid-vrrfix" {} ''
       mkdir -p $out/lib/firmware/edid
       cp ${./firmware/mkg-vrr.bin} $out/lib/firmware/edid/mkg-vrr.bin
     '')

@@ -126,6 +126,14 @@
         hide_on_touch = true;
       };
 
+      # `hearthstone` runs the game and HDT inside a rootful Xwayland (see
+      # the desktop module); its window gets its own workspace and must be
+      # fullscreen, or tiling shrinks it and crops the 1920x1080 X screen.
+      windowrule = [
+        "workspace 9, match:class ^(org.freedesktop.Xwayland)$"
+        "fullscreen true, match:class ^(org.freedesktop.Xwayland)$"
+      ];
+
       # Auto-start applications in specific workspaces
       exec-once = [
         # Start waybar
